@@ -9,8 +9,8 @@ android {
         applicationId = "com.example.locktest.hybridtest"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2-test"
+        versionCode = 3
+        versionName = "0.2.1-test"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
