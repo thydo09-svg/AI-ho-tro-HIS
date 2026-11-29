@@ -140,14 +140,16 @@ class MainActivity : Activity() {
     }
 
     /** Launch the Android speech recognizer directly, without using the keyboard microphone. */
-    fun startNativeSpeech() {
+    private var scribeSpeech = false
+    fun startNativeSpeech(scribe: Boolean = false) {
         runOnUiThread {
+            scribeSpeech = scribe
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, "vi-VN")
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "vi-VN")
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(RecognizerIntent.EXTRA_PROMPT, "Đọc tên hoặc mã bệnh nhân")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, if (scribe) "Đọc ca giả lập SOAP" else "Đọc tên hoặc mã bệnh nhân")
             }
             try {
                 startActivityForResult(i, REQ_SPEECH)
@@ -211,10 +213,11 @@ class MainActivity : Activity() {
         if (requestCode == REQ_SPEECH) {
             if (resultCode == RESULT_OK) {
                 val recognized = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-                    ?.firstOrNull()?.trim()?.take(100)
+                    ?.firstOrNull()?.trim()?.take(if (scribeSpeech) 8000 else 100)
                 if (!recognized.isNullOrBlank()) {
                     val quoted = org.json.JSONObject.quote(recognized)
-                    runJs("window.mtgVoiceResult&&window.mtgVoiceResult($quoted)")
+                    if (scribeSpeech) runJs("window.mtgScribeVoice&&window.mtgScribeVoice($quoted)")
+                    else runJs("window.mtgVoiceResult&&window.mtgVoiceResult($quoted)")
                 } else {
                     runJs("window.mtgVoiceError&&window.mtgVoiceError('Không nhận được nội dung.')")
                 }
