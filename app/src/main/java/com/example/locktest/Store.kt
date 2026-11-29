@@ -26,7 +26,6 @@ object Store {
         } catch (_: Exception) { raw }
     }
 
-    @Synchronized
     fun set(c: Context, k: String, v: String): Boolean = sp(c).edit().putString(k, v).commit()
 
     @Synchronized
