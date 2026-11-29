@@ -45,6 +45,31 @@ class Bridge(private val ctx: Context) {
     }
 
     @JavascriptInterface
+    fun beginDraft(url: String, token: String, payload: String): Boolean {
+        if (!soapBusy.compareAndSet(false, true)) return false
+        soapResult = ""
+        soapExecutor.execute {
+            try {
+                val u = java.net.URL(url)
+                require(u.protocol == "https" && u.host.endsWith(".vercel.app") && u.path == "/api/drafts" && u.userInfo == null && u.query == null && u.port == -1)
+                require(token.length in 32..256 && payload.length <= 70000)
+                val c = u.openConnection() as javax.net.ssl.HttpsURLConnection
+                try {
+                    c.instanceFollowRedirects = false
+                    c.connectTimeout = 10000; c.readTimeout = 20000
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "application/json")
+                    c.setRequestProperty("Authorization", "Bearer " + token)
+                    c.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                    soapResult = if (c.responseCode == 200) c.inputStream.bufferedReader().use { it.readText() } else org.json.JSONObject().put("error", "HTTP " + c.responseCode).toString()
+                } finally { c.disconnect() }
+            } catch (e: Exception) { soapResult = org.json.JSONObject().put("error", "Không gửi được bản nháp").toString() }
+            finally { soapBusy.set(false) }
+        }
+        return true
+    }
+
+    @JavascriptInterface
     fun startScribeSpeech() { MainActivity.instance?.startNativeSpeech(true) }
 
     @JavascriptInterface
