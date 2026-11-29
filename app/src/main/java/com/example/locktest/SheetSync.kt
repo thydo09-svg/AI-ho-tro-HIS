@@ -87,12 +87,15 @@ object SheetSync {
         return p.edit().putBoolean("review_$id", false).commit()
     }
 
+    @Volatile private var verifiedAt = 0L
     private fun verifyTestEndpoint() {
+        if (verifiedAt > 0 && android.os.SystemClock.elapsedRealtime()-verifiedAt < 300000L) return
         val conn = URL(ENDPOINT).openConnection() as HttpURLConnection
         try {
             conn.connectTimeout = 15000; conn.readTimeout = 15000
             val result = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             check(result.optString("service") == "MTG_HYBRID_TEST" && result.optInt("protocol") == 2) { "Chỉ cho phép backend TEST" }
+            verifiedAt = android.os.SystemClock.elapsedRealtime()
         } finally { conn.disconnect() }
     }
 
