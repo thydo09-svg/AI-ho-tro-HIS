@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Medical Time Guard – Đặt lịch khám nhanh</title><meta name="theme-color" content="#b83279"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="MTG Quick"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'">
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#182634;background:#f3f6fa;font-size:15px}*{box-sizing:border-box}body{margin:0}header{background:#153d55;color:white;padding:17px max(16px,calc((100vw - 1050px)/2));}header h1{font-size:21px;margin:0 0 3px}header small{color:#c5dbe7}.app{max-width:1050px;margin:auto;padding:18px 14px 60px}.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}.panel{background:white;border:1px solid #dce5eb;border-radius:15px;padding:18px;box-shadow:0 3px 14px #24344609}.panel h2{font-size:17px;margin:0 0 12px}.field{margin-bottom:12px}label{display:block;font-weight:600;font-size:13px;margin-bottom:5px;color:#3c5364}input,select{font:inherit;width:100%;border:1px solid #bccbd5;border-radius:9px;background:white;padding:11px;min-height:43px}input:focus,select:focus{outline:2px solid #3e93cd;border-color:transparent}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{font:inherit;cursor:pointer;border:1px solid #c9d7df;background:white;border-radius:9px;padding:10px 12px;min-height:42px;color:#163b53;font-weight:650}button.primary{background:#086a70;color:white;border-color:#086a70}button.secondary{background:#e8f4f6;border-color:#c4e3e5}button.danger{color:#b72b35;border-color:#ecc6c9}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap}.slot{background:#eaf7f0;border:1px solid #b4dfc7;border-radius:12px;padding:14px;margin:12px 0}.slot .time{font-size:23px;font-weight:800;color:#086e46;font-variant-numeric:tabular-nums}.meta{font-size:12px;color:#647785;margin-top:5px}.warn{color:#8a5406;background:#fff4df;border:1px solid #f4d19a;border-radius:9px;padding:10px;margin-top:10px;font-size:13px}.error{color:#9f252d;background:#ffebec;border:1px solid #ffc6cc;border-radius:9px;padding:10px;margin-top:10px;font-size:13px}.ok{color:#17613d}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.row h2{margin:0}.pill{display:inline-block;border-radius:20px;padding:4px 8px;font-size:12px;background:#edf2f5;color:#3d5363}.visit{padding:13px 0;border-bottom:1px solid #e6edf0}.visit:last-child{border-bottom:0}.visit strong{font-size:15px}.visit .times{font-variant-numeric:tabular-nums;font-weight:650}.visit .detail{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:7px}.smallbtn{padding:6px 10px;min-height:32px;font-size:12px}.empty{padding:28px 10px;text-align:center;color:#748794}.toolbar{margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap}.toolbar>*{flex:1}.sep{height:1px;background:#e4ebef;margin:14px 0}.footnote{color:#6d7f8d;font-size:12px;line-height:1.6}.visuallyhidden{position:absolute;left:-9999px}.stat{font-size:12px;color:#527080}.stat b{color:#133f55;font-size:19px}@media(max-width:720px){.grid{grid-template-columns:1fr}.panel{padding:14px}.app{padding:12px}.slot .time{font-size:20px}}@media print{header,.editor,.toolbar,.actions,.smallbtn,.footnote{display:none!important}.grid{display:block}.panel{box-shadow:none;border:0}}
+.quickchips{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 12px}.quickchips button{padding:6px 9px;min-height:34px;font-size:12px}.quickchips button.active{background:#086a70;color:white}.manage-row{display:grid;grid-template-columns:1fr 100px 1fr auto;gap:6px;align-items:center;margin:6px 0}.manage-row input{min-width:0}.manage-row button{min-height:38px}@media(max-width:550px){.manage-row{grid-template-columns:1fr 80px;}.manage-row input:nth-child(3){grid-column:1 / 2}} .groupactivities{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 3px}.grouptime{display:inline-block;border-radius:8px;padding:7px 9px;background:#eef5f8;color:#173b4b;font-size:13px}.grouptime b{display:block;font-size:11px;margin-bottom:3px}.groupdetails .detail{padding:6px 0;border-bottom:1px solid #e7edf2}@media(max-width:600px){.grouptime{width:100%}} .timeline-wrap{overflow-x:auto;max-width:100%;margin-top:10px}.timeline-body{min-width:620px}.timeline-axis,.timeline-entry{display:grid;grid-template-columns:165px minmax(430px,1fr);gap:10px;align-items:center}.timeline-axis{font-size:11px;margin-bottom:8px;color:#657987}.timeline-ruler,.timeline-track{position:relative;height:30px}.timeline-tick{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.timeline-tick:first-child{transform:none}.timeline-tick:last-child{transform:translateX(-100%)}.timeline-entry{padding:9px 0;border-top:1px solid #e3ebf0;min-height:70px}.timeline-info{font-size:12px;overflow-wrap:anywhere}.timeline-track{background:repeating-linear-gradient(to right,#eff4f7 0,#eff4f7 1px,transparent 1px,transparent 25%);border:1px solid #e5edf0;border-radius:5px}.timeline-bar{position:absolute;top:5px;height:20px;border-radius:5px;min-width:4px}.timeline-bar.cons{background:#167c82}.timeline-bar.proc{background:#7361b5}.timeline-bar.cls{background:#c88a26}.timeline-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:8px}.timeline-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.timeline-buttons{display:flex;gap:6px;margin-top:4px}.timeline-buttons button{min-height:28px;padding:3px 7px;font-size:11px}.timeline-now{position:absolute;top:0;bottom:0;width:2px;background:#cf3644;pointer-events:none}</style><style id="mtg-pink-theme">
+:root{--mtg-pink:#d84c91;--mtg-pink-dark:#9e2467;--mtg-pink-soft:#fff0f7}
+header{background:#b83279!important}
+button{accent-color:#d84c91}
+#qbSlots button{background:#ffe3f0!important;border-color:#efa3c8!important;color:#912357!important}
+#qbSlots button:focus,#qbSlots button:hover{background:#fbd1e6!important;border-color:#cc478a!important}
+#qbSwitch{background:#fff0f7!important;border-color:#e7a0c3!important;color:#98265e!important}
+input:focus,select:focus,textarea:focus{outline-color:#dc5c9c!important;border-color:#dc5c9c!important}
+button.primary,.primary{background:#d84c91!important;border-color:#b82f75!important;color:white!important}
+</style></head><body><header><h1><img src="/icon-192.png" alt="" style="width:34px;height:34px;border-radius:9px;vertical-align:middle;margin-right:9px">Medical Time Guard</h1><small>Chọn giờ khám và thủ thuật · Không trùng lịch · Hoạt động ngoại tuyến</small></header><main class="app"><div class="grid"><section class="panel editor"><h2 id="formTitle">+ Chọn giờ nhanh</h2><div class="field"><label for="kind">Loại hoạt động</label><select id="kind"><option value="CONSULTATION">Khám bệnh</option><option value="PROCEDURE">Nội soi / Thủ thuật / CLS</option></select></div><div id="procedureFields" hidden><p class="footnote">Thủ thuật bắt đầu sớm nhất sau khi kết thúc khám 1 phút.</p><div class="field"><label for="linkedVisit">Chọn bệnh nhân đã có lịch khám</label><select id="linkedVisit"></select></div><div class="field"><label for="procedureSelect">Danh mục kỹ thuật</label><select id="procedureSelect"></select><div id="favorites" class="quickchips"></div></div><div class="field"><label for="procedureName">Tên kỹ thuật (có thể sửa nhanh)</label><input id="procedureName" placeholder="VD: Nội soi tai mũi họng"></div><div class="field"><label for="technician">Kỹ thuật viên</label><select id="technician"></select><div class="actions" style="margin-top:6px"><input id="quickTechName" placeholder="Thêm KTV mới" aria-label="Thêm kỹ thuật viên mới" style="flex:1;min-width:120px"><button id="addTechQuick" type="button" class="secondary">+ KTV</button></div></div></div><div class="field"><label for="patient">Tên / mã bệnh nhân (không bắt buộc, nhập sau được)</label><div style="display:flex;gap:8px;align-items:center"><input id="patient" placeholder="VD: BN-15" maxlength="100" autocomplete="off" style="flex:1;min-width:0"><button type="button" id="voicePatient" class="secondary" aria-label="Nhập tên bệnh nhân bằng giọng nói" title="Đọc tiếng Việt để nhập tên" style="white-space:nowrap">🎙️ Đọc tên</button></div><div class="meta" id="voicePatientStatus" role="status" aria-live="polite">Chọn micro để nhập bằng giọng nói (nếu trình duyệt hỗ trợ). Hãy kiểm tra văn bản trước khi lưu.</div></div><div class="twocol"><div class="field"><label for="duration">Thời lượng hoạt động (phút)</label><input id="duration" type="number" min="1" max="600" step="0.5" value="15"></div><div class="field"><label for="date">Ngày khám</label><input id="date" type="date"></div></div><div class="field"><label for="reference">Tìm giờ từ (giờ:phút)</label><input id="reference" type="time" step="60"></div><div class="row"><label style="margin:0"><input id="useNow" type="checkbox" checked style="width:auto;min-height:0;margin-right:5px"> Không đề xuất giờ trước hiện tại</label></div><div id="suggestion" class="slot" aria-live="polite"><div class="meta">Giờ trống sớm nhất</div><div class="time" id="suggestedText">—</div><div class="meta" id="slotExplanation">Chọn ngày và thời lượng</div></div><div class="actions"><button id="save" class="primary">Chọn giờ này & lưu</button><button id="reset" type="button">Làm mới</button></div><div id="message" role="status"></div><div class="sep"></div><div class="sep"></div><section id="clsChecker"><h2>Tra cứu giờ đọc kết quả CLS</h2><p class="footnote">Nhập giờ cố định của ca đọc kết quả. Chỉ kiểm tra trùng lịch bác sĩ và KTV, <strong>không tự thay đổi giờ</strong>.</p><div class="twocol"><div class="field"><label for="clsDate">Ngày đọc</label><input type="date" id="clsDate"></div><div class="field"><label for="clsTime">Bắt đầu</label><input type="time" step="60" id="clsTime"></div></div><div class="twocol"><div class="field"><label for="clsDuration">Thời lượng (phút)</label><input type="number" id="clsDuration" min="1" max="600" value="5"></div><div class="field"><label for="clsTechnician">Kỹ thuật viên</label><select id="clsTechnician"></select></div></div><div class="field"><label for="clsPatient">Mã/tên ca CLS (không bắt buộc)</label><input id="clsPatient" placeholder="VD: CLS-01"></div><div class="actions"><button type="button" id="clsCheck" class="secondary">Kiểm tra giờ cố định</button><button type="button" id="clsSave" class="primary" disabled>Bổ sung giờ đọc kết quả</button></div><div id="clsResult" role="status" aria-live="polite"></div></section><div class="sep"></div><details><summary style="cursor:pointer;font-weight:650">Tùy chỉnh nhanh</summary><div style="padding-top:12px"><div class="field"><label for="gap">Khoảng cách giữa bệnh nhân (giây, giờ đề xuất làm tròn lên phút)</label><input type="number" id="gap" min="0" max="3600" value="150"></div><div class="field"><label for="procedureDuration">Thời lượng kỹ thuật mặc định (phút)</label><input type="number" id="procedureDuration" min="1" max="600" value="30"></div><div class="field"><label for="defaultDuration">Thời lượng giữ chỗ khám (phút, nên để 1)</label><input type="number" id="defaultDuration" min="1" max="600" value="15"></div><button id="saveSettings" class="secondary">Lưu cài đặt</button><div class="sep"></div><h3>Đồng bộ Google Sheets</h3><p class="footnote">Chỉ gửi loại hoạt động và khoảng thời gian; không gửi tên, mã bệnh nhân hay tên kỹ thuật. Một điện thoại là nguồn lịch chính.</p><div class="actions"><button id="sheetSetup" type="button" class="secondary">Thiết lập khóa đồng bộ</button><button id="sheetSync" type="button" class="secondary">Đồng bộ ngay</button><button id="sheetStatus" type="button" class="secondary">Trạng thái</button></div><p id="sheetInfo" class="meta" aria-live="polite"></p><div class="sep"></div><h3>Danh mục kỹ thuật · Thời lượng · Thường dùng</h3><div id="catalogManage"></div><div class="actions"><input id="newProcedure" placeholder="Tên kỹ thuật mới" style="flex:1;min-width:120px"><input id="newProcedureDuration" type="number" min="1" max="600" value="30" style="width:85px;flex:none" aria-label="Thời lượng kỹ thuật mới"><button id="addProcedure" type="button" class="secondary">+ Kỹ thuật</button></div><div class="sep"></div><h3>Kỹ thuật viên</h3><div id="technicianManage"></div><div class="actions"><input id="newTechnician" placeholder="Tên kỹ thuật viên" style="flex:1;min-width:120px"><button id="addTechnician" type="button" class="secondary">+ Thêm KTV</button></div></div></details></section><section class="panel"><div class="row"><h2>Lịch bệnh nhân</h2><span class="stat"><b id="count">0</b> ca</span></div><div class="toolbar"><button id="exportCSV">Xuất CSV (Excel)</button><button id="backup">Sao lưu JSON</button><button id="importBtn">Nhập JSON</button><input id="importFile" type="file" accept=".json,application/json" class="visuallyhidden"></div><div class="row"><span class="meta" id="dateLabel"></span><button id="goToday" class="smallbtn">Hôm nay</button></div><div class="actions" style="margin-top:10px;align-items:center"><button id="setDeletePin" type="button" class="smallbtn">Thiết lập / đổi mã PIN xóa</button><button id="deleteDay" type="button" class="smallbtn danger">Xóa toàn bộ lịch ngày đang chọn</button></div><p id="pinStatus" class="meta" aria-live="polite"></p><div class="field" style="margin-top:10px"><label for="historyView">Kiểu hiển thị lịch sử</label><select id="historyView"><option value="detail">Chi tiết từng hoạt động (hiện tại)</option><option value="grouped">Gộp theo bệnh nhân (mỗi lượt một hàng)</option><option value="timeline">Timeline — trục giờ trong ngày</option></select></div><div id="list"></div><div class="sep"></div><p class="footnote">Lịch được lưu trong ứng dụng trên điện thoại này. Không đồng bộ giữa thiết bị; hãy sao lưu JSON định kỳ. Giờ được tính theo múi giờ Việt Nam (Asia/Ho_Chi_Minh); trình duyệt và thiết bị cần có đồng hồ chính xác. Đây là công cụ <b>lập lịch dự kiến</b>, không tự xác nhận giờ thực tế đã khám hoặc thủ thuật. Tránh nhập thông tin định danh bệnh nhân không cần thiết trên máy dùng chung.</p></section></div></main>
+<script>
+/* MTG V2 SYNC UI FIX 2026-11-08: independent of scheduling JS initialization. */
+(function () {
+  'use strict';
+  function byId(id) { return document.getElementById(id); }
+  function show() {
+    var modal = byId('mtgSyncV2Dialog');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'mtgSyncV2Dialog';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Thiết lập đồng bộ Google Sheets');
+      modal.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;background:rgba(0,0,0,.65)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:14px!important;overflow:auto!important;';
+      modal.innerHTML = '<div style="background:#fff;color:#182634;border-radius:14px;padding:18px;width:100%;max-width:430px;box-sizing:border-box">' +
+        '<h3 style="margin:0 0 12px">Thiết lập đồng bộ Google Sheets (V2)</h3>' +
+        '<label for="mtgV2User">Mã bác sĩ</label>' +
+        '<select id="mtgV2User" style="width:100%;margin:6px 0 12px;padding:10px"><option>BS001</option><option>BS002</option><option>BS003</option><option>BS004</option><option>BS005</option><option>BS006</option></select>' +
+        '<label for="mtgV2Key">Khóa đồng bộ (SYNC_KEY)</label>' +
+        '<input id="mtgV2Key" type="password" autocomplete="off" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:10px" placeholder="Dán khóa 64 ký tự">' +
+        '<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><input type="checkbox" id="mtgV2Reveal" style="width:auto"> Hiện khóa</label>' +
+        '<p id="mtgV2Feedback" role="status" style="font-size:13px;white-space:pre-wrap"></p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="mtgV2Save">Lưu cấu hình</button><button type="button" id="mtgV2Close">Đóng</button></div></div>';
+      document.body.appendChild(modal);
+    }
+    modal.style.setProperty('display', 'flex', 'important');
+    byId('mtgV2Feedback').textContent = '';
+  }
+  // Capture phase: independent of main app script, even if it throws during initialization.
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    if (target.closest('#sheetSetup')) {
+      event.preventDefault(); event.stopImmediatePropagation(); show(); return;
+    }
+    if (target.closest('#mtgV2Close')) {
+      var modal = byId('mtgSyncV2Dialog');
+      if (modal) { modal.style.setProperty('display', 'none', 'important'); byId('mtgV2Key').value = ''; }
+      return;
+    }
+    if (target.closest('#mtgV2Save')) {
+      var id = byId('mtgV2User').value;
+      var key = byId('mtgV2Key').value.trim();
+      var out = byId('mtgV2Feedback');
+      if (key.length < 32) { out.textContent = 'Khóa phải có ít nhất 32 ký tự.'; return; }
+      try {
+        if (!window.MTG || typeof window.MTG.configureSheetUser !== 'function') throw new Error('Android Bridge thiếu configureSheetUser');
+        var result = window.MTG.configureSheetUser(id, key);
+        if (result !== true && result !== 'true') throw new Error('Android không xác nhận lưu cấu hình');
+        out.textContent = 'Đã lưu cấu hình cho ' + id + '. Bạn có thể đóng cửa sổ.';
+        byId('mtgV2Key').value = '';
+      } catch (err) { out.textContent = 'Lỗi: ' + err.message; }
+    }
+  }, true);
+  document.addEventListener('change', function (event) {
+    if (event.target && event.target.id === 'mtgV2Reveal' && byId('mtgV2Key'))
+      byId('mtgV2Key').type = event.target.checked ? 'text' : 'password';
+  }, true);
+})();
+</script>
+<script>
+if(!window.MTG){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p style="padding:20px">Trang này chỉ chạy trong ứng dụng Medical Time Guard.</p>'});throw new Error('no bridge')}
+window.addEventListener('error',function(e){var m=document.getElementById('message');if(m)m.textContent='Lỗi JavaScript: '+e.message});
+(function(){'use strict';const ZONE='Asia/Ho_Chi_Minh',KEY='mtg_quick_v1',SK='mtg_quick_settings_v1',CK='mtg_catalog_v1',TK='mtg_technicians_v1';const el=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,'0');const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});function parts(d){const obj={};for(const p of fmt.formatToParts(d)){if(p.type!=='literal')obj[p.type]=p.value;}return obj}function localDate(d){const p=parts(d);return `${p.year}-${p.month}-${p.day}`}function localTime(d){const p=parts(d);return `${p.hour}:${p.minute}:${p.second}`}function stamp(date,time){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}(:\d{2})?$/.test(time))throw Error('Ngày hoặc giờ không hợp lệ');const [y,m,day]=date.split('-').map(Number),[h,mi,s=0]=time.split(':').map(Number);if(m<1||m>12||day<1||day>31||h>23||mi>59||s>59)throw Error('Giờ nhập không hợp lệ');const epoch=Date.UTC(y,m-1,day,h-7,mi,s);const p=parts(new Date(epoch));if(`${p.year}-${p.month}-${p.day}`!==date||`${p.hour}:${p.minute}:${p.second}`!==`${pad(h)}:${pad(mi)}:${pad(s)}`)throw Error('Ngày không hợp lệ');return epoch}function fmtTime(ms){return localTime(new Date(ms)).slice(0,5)}
+function ceilMinute(ms){return Math.ceil(ms/60000)*60000}function fmtDate(ms){return localDate(new Date(ms))}function load(key,fallback){try{const x=JSON.parse(MTG.getItem(key));return x??fallback}catch{return fallback}}function store(key,val){try{if(!MTG.setItem(key,JSON.stringify(val)))throw 0}catch(e){throw Error(JSON.parse(MTG.sheetSyncStatus()).lastError||'Không lưu được dữ liệu trong ứng dụng.')}}let records=load(KEY,[]);if(!Array.isArray(records))records=[];
+records=records.filter(r=>r&&typeof r.id==='string'&&Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.end>r.start).map(r=>({...r,kind:r.kind||'CONSULTATION',visitId:r.visitId||r.id,procedureName:r.procedureName||''}));
+let settings={gap:150,duration:1,procedureDuration:30,...load(SK,{})};let editing=null,slot=null;let catalog=load(CK,[{id:'noi-soi-tmh',name:'Nội soi tai mũi họng',duration:30,favorite:true},{id:'lay-di-vat',name:'Lấy dị vật tai',duration:15,favorite:true},{id:'hut-mui',name:'Hút rửa mũi',duration:10,favorite:false}]);let technicians=load(TK,[]);if(!Array.isArray(catalog))catalog=[];if(!Array.isArray(technicians))technicians=[];
+function persistCatalog(){store(CK,catalog)}function persistTechnicians(){store(TK,technicians)}
+function newId(){return (typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():String(Date.now())+'_'+Math.random().toString(36).slice(2))}
+function renderCatalog(){const old=el('procedureSelect').value;el('procedureSelect').innerHTML='<option value="">— Chọn kỹ thuật —</option>'+catalog.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${c.duration} phút</option>`).join('');if(catalog.some(c=>c.id===old))el('procedureSelect').value=old;let favorites=catalog.filter(c=>c.favorite);el('favorites').innerHTML=favorites.map(c=>`<button type="button" data-fav="${esc(c.id)}">★ ${esc(c.name)}</button>`).join('');el('catalogManage').innerHTML=catalog.map(c=>`<div class="manage-row" data-catalog="${esc(c.id)}"><input aria-label="Tên kỹ thuật" data-cn value="${esc(c.name)}"><input type="number" min="1" max="600" data-cd aria-label="Thời lượng phút" value="${c.duration}"><label style="white-space:nowrap;font-size:12px"><input type="checkbox" data-cf style="width:auto;min-height:0" ${c.favorite?'checked':''}> Thường dùng</label><button class="smallbtn danger" data-cdel="${esc(c.id)}">Xóa</button></div>`).join('')||'<p class="meta">Chưa có kỹ thuật</p>'}
+function renderTechnicians(){const old=el('technician').value;el('technician').innerHTML='<option value="">— Không chọn kỹ thuật viên —</option>'+technicians.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');if(technicians.some(t=>t.id===old))el('technician').value=old;const clsOld=el('clsTechnician').value;el('clsTechnician').innerHTML='<option value="">— Chọn KTV —</option>'+technicians.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');el('clsTechnician').value=technicians.some(t=>t.id===clsOld)?clsOld:'';el('technicianManage').innerHTML=technicians.map(t=>`<div class="row" style="margin-bottom:6px"><span>${esc(t.name)}</span><button type="button" class="smallbtn danger" data-tdel="${esc(t.id)}">Xóa</button></div>`).join('')||'<p class="meta">Chưa có kỹ thuật viên</p>'}
+function selectProcedure(id){const c=catalog.find(c=>c.id===id);if(!c)return;el('procedureSelect').value=c.id;el('procedureName').value=c.name;el('duration').value=c.duration;suggest()}
+function addTechnician(name){name=name.trim();if(!name)return;if(technicians.some(t=>t.name.toLowerCase()===name.toLowerCase()))throw Error('Kỹ thuật viên đã tồn tại');const t={id:newId(),name};technicians.push(t);persistTechnicians();renderTechnicians();el('technician').value=t.id}
+
+let savingRecords=false;
+async function save(){
+ if(savingRecords)throw Error('Đang xác nhận lịch trước đó');
+ savingRecords=true;
+ const status=document.createElement('div');status.textContent='Đang xác nhận với Sheet…';status.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;padding:10px;background:#203b35;color:white;z-index:9999;pointer-events:none';document.body.appendChild(status);
+ try{if(!MTG.beginRecordsWrite(JSON.stringify(records)))throw Error('Đang xử lý lịch');
+ const result=await new Promise(resolve=>{const timer=setInterval(()=>{const r=MTG.recordsWriteResult();if(r){clearInterval(timer);resolve(r)}},150)});
+ if(result!=='OK')throw Error(result.replace(/^ERR:/,''));records=load(KEY,[]);
+ }catch(e){records=load(KEY,[]);render();suggest();throw e}finally{savingRecords=false;status.remove()}
+}
+
+const DELETE_PIN_KEY='mtg_delete_pin_v1';
+function pinRecord(){return load(DELETE_PIN_KEY,null)}
+function updatePinStatus(){el('pinStatus').textContent=pinRecord()?'Đã đặt PIN xóa trên trình duyệt này.':'Chưa đặt PIN. Cần thiết lập PIN trước khi xóa lịch.'}
+function pinFormat(pin){return /^[0-9]{6,12}$/.test(pin)}
+async function pinHash(pin,salt){const bytes=new TextEncoder().encode('MTG:delete:'+salt+':'+pin);const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function verifyPin(pin){const r=pinRecord();if(!r||!r.salt||!r.hash)return false;return await pinHash(pin,r.salt)===r.hash}
+async function configureDeletePin(){try{const current=pinRecord();if(current){const prior=prompt('Nhập PIN xóa hiện tại để thay đổi (Hủy để giữ nguyên):');if(prior===null)return;if(!(await verifyPin(prior))){alert('Mã PIN hiện tại không đúng.');return}}const pin=prompt('Đặt mã PIN xóa gồm 6–12 chữ số (không dùng mã PIN ngân hàng):');if(pin===null)return;if(!pinFormat(pin)){alert('PIN phải gồm 6–12 chữ số.');return}const confirmPin=prompt('Nhập lại mã PIN mới:');if(confirmPin===null)return;if(pin!==confirmPin){alert('Hai lần nhập PIN không khớp.');return}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');store(DELETE_PIN_KEY,{salt,hash:await pinHash(pin,salt)});updatePinStatus();alert('Đã lưu PIN xóa trên trình duyệt này. Hãy ghi nhớ mã PIN.')}catch(e){alert('Không thể thiết lập PIN: '+e.message)}}
+async function authorizeDeletion(description){if(!pinRecord()){alert('Hãy thiết lập mã PIN xóa trước.');return false}const input=prompt('XÁC NHẬN XÓA\n'+description+'\n\nNhập mã PIN bảo mật:');if(input===null)return false;try{if(!(await verifyPin(input))){alert('PIN không đúng. Không có dữ liệu nào bị xóa.');return false}}catch(e){alert('Không thể kiểm tra PIN: '+e.message);return false}return confirm('Đã xác thực PIN. Bạn xác nhận XÓA VĨNH VIỄN?\n'+description+'\nNên sao lưu JSON trước khi xóa.')}
+function persistSettings(){store(SK,settings)}
+function validDuration(){const x=Number(el('duration').value);if(!Number.isFinite(x)||x<1||x>600)throw Error('Thời lượng phải từ 1 đến 600 phút');return Math.ceil(x)*60000}
+function visitsFor(day){return records.filter(r=>r.kind==='CONSULTATION'&&fmtDate(r.start)===day).sort((a,b)=>a.start-b.start)}
+function consultationFor(visitId){return records.find(r=>r.id===visitId&&r.kind==='CONSULTATION')}
+function updateLinkedVisits(){let chosen=el('linkedVisit').value;let opts=visitsFor(el('date').value);if(editing){const r=records.find(x=>x.id===editing);const c=r&&consultationFor(r.visitId);if(c&&!opts.some(x=>x.id===c.id))opts=[c,...opts]}
+el('linkedVisit').innerHTML='<option value="">— Chọn ca khám —</option>'+opts.map(r=>`<option value="${esc(r.id)}">${esc(r.patient)} · ${fmtTime(r.start)}–${fmtTime(r.end)}</option>`).join('');if(opts.some(r=>r.id===chosen))el('linkedVisit').value=chosen;else if(opts.length)el('linkedVisit').value=opts[0].id;syncPatientFromVisit()}
+function syncPatientFromVisit(){if(el('kind').value!=='PROCEDURE')return;const v=consultationFor(el('linkedVisit').value);if(v){el('patient').value=v.patient;el('patient').readOnly=true}else{el('patient').value='';el('patient').readOnly=true}}
+function updateKind(resetDuration=true){const isProc=el('kind').value==='PROCEDURE';el('procedureFields').hidden=!isProc;el('patient').readOnly=isProc;if(resetDuration&&!editing){el('duration').value=isProc?settings.procedureDuration:settings.duration;if(isProc&&catalog.length)selectProcedure(catalog[0].id)}updateLinkedVisits();suggest()}
+function conflictOf(start,end,visitId,ignoreId,kind){const id=MTG.conflictId(String(start),String(end),visitId||'',ignoreId||'',kind||'');return id?(records.find(r=>r.id===id)||{id,start:0,end:0}):null}
+function earliest(ref,duration,visitId,ignoreId,kind){const r=MTG.earliest(String(ref),String(duration),visitId||'',ignoreId||'',kind||'','60000');if(String(r).startsWith('ERR:'))throw Error(String(r).slice(4));return Number(r)}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function suggest(){try{el('message').innerHTML='';const day=el('date').value,t=el('reference').value;if(!day||!t){slot=null;el('suggestedText').textContent='—';return}let ref=stamp(day,t);if(el('useNow').checked)ref=Math.max(ref,Date.now());const duration=validDuration();let visitId=null;if(el('kind').value==='PROCEDURE'){visitId=el('linkedVisit').value;const consult=consultationFor(visitId);if(!consult)throw Error('Hãy lập lịch khám trước rồi chọn bệnh nhân để đặt thủ thuật');const related=records.filter(r=>r.visitId===visitId&&r.id!==editing);const latestEnd=Math.max(...related.map(r=>r.end));ref=Math.max(ref,latestEnd,consult.end+60000)}else if(editing){const old=records.find(r=>r.id===editing);visitId=old?.visitId||editing}
+const begin=earliest(ref,duration,visitId,editing,el('kind').value);slot={start:begin,end:begin+duration,visitId};el('suggestedText').textContent=`${fmtDate(begin)===day?'':fmtDate(begin)+'  '}${fmtTime(begin)} – ${fmtTime(begin+duration)}`;el('slotExplanation').textContent=el('kind').value==='PROCEDURE'?'Thủ thuật bắt đầu ít nhất 1 phút sau khi kết thúc khám; bệnh nhân khác cách tối thiểu '+settings.gap+' giây.':(begin===ref?'Khung giờ sớm nhất đáp ứng các điều kiện.':'Đã tìm giờ trống, tính cả khoảng cách '+settings.gap+' giây giữa bệnh nhân khác nhau.');el('save').disabled=false}catch(e){slot=null;el('suggestedText').textContent='Chưa thể đề xuất';el('slotExplanation').textContent=e.message;el('save').disabled=true}}
+function groupedHistory(rows){
+ const groups=new Map();
+ for(const r of rows){const groupKey=r.visitId||r.id;
+  if(!groups.has(groupKey))groups.set(groupKey,{key:groupKey,patient:r.patient,items:[],first:r.start});
+  const g=groups.get(groupKey);g.items.push(r);g.first=Math.min(g.first,r.start);
+ }
+ return [...groups.values()].sort((a,b)=>a.first-b.first).map((g,i)=>{
+   const items=g.items.sort((a,b)=>a.start-b.start);
+   const consult=items.find(r=>r.kind==='CONSULTATION');
+   const tech=items.filter(r=>r.kind==='PROCEDURE');
+   const cls=items.filter(r=>r.kind==='CLS_READING');
+   const pieces=[];
+   if(consult)pieces.push(`<span class="grouptime"><b>Khám</b> ${fmtTime(consult.start)}–${fmtTime(consult.end)}</span>`);
+   for(const r of tech)pieces.push(`<span class="grouptime"><b>${esc(r.procedureName||'Thủ thuật')}</b> ${fmtTime(r.start)}–${fmtTime(r.end)}${r.technicianId?' · '+esc(technicians.find(t=>t.id===r.technicianId)?.name||'KTV'):''}</span>`);
+   for(const r of cls)pieces.push(`<span class="grouptime"><b>Đọc CLS</b> ${fmtTime(r.start)}–${fmtTime(r.end)}${r.technicianId?' · '+esc(technicians.find(t=>t.id===r.technicianId)?.name||'KTV'):''}</span>`);
+   if(!pieces.length)pieces.push('<span class="meta">Chưa có hoạt động</span>');
+   return `<div class="visit"><div class="row"><strong><span class="pill">${i+1}</span> ${esc(g.patient)}</strong><span class="meta">${items.length} hoạt động</span></div><div class="groupactivities">${pieces.join('')}</div><details><summary class="meta" style="cursor:pointer;margin-top:8px">Sửa / Xóa hoạt động</summary><div class="groupdetails">${items.map(r=>`<div class="detail"><span class="meta">${esc(r.kind==='CONSULTATION'?'Khám bệnh':r.kind==='CLS_READING'?'Đọc CLS':r.procedureName||'Thủ thuật')} · ${fmtTime(r.start)}–${fmtTime(r.end)}</span><div class="actions"><button class="smallbtn" data-edit="${esc(r.id)}">Sửa</button><button class="smallbtn danger" data-delete="${esc(r.id)}">Xóa</button></div></div>`).join('')}</div></details></div>`;
+ }).join('');
+}
+function timelineHistory(rows,day){
+ const origin=stamp(day,'00:00'),mins=t=>(t-origin)/60000;
+ const earliest=Math.min(...rows.map(r=>mins(r.start))),latest=Math.max(...rows.map(r=>mins(r.end)));
+ const left=Math.max(0,Math.floor(earliest/60)*60),right=Math.min(1440,Math.max(left+60,Math.ceil(latest/60)*60)),span=right-left;
+ const pos=v=>Math.max(0,Math.min(100,(v-left)*100/span));
+ const step=span>720?120:60,ticks=[];
+ for(let m=left;m<=right;m+=step)ticks.push('<span class="timeline-tick" style="left:'+pos(m)+'%">'+String(Math.floor(m/60)).padStart(2,'0')+':00</span>');
+ if((right-left)%step)ticks.push('<span class="timeline-tick" style="left:100%">'+String(Math.floor(right/60)).padStart(2,'0')+':00</span>');
+ const now=fmtDate(Date.now())===day?mins(Date.now()):null,nowLine=now!==null&&now>=left&&now<=right?'<span class="timeline-now" style="left:'+pos(now)+'%" title="Hiện tại"></span>':'';
+ const kind=r=>r.kind==='CONSULTATION'?'Khám':r.kind==='CLS_READING'?'Đọc CLS':r.procedureName||'Thủ thuật';
+ const color=r=>r.kind==='CONSULTATION'?'cons':r.kind==='CLS_READING'?'cls':'proc';
+ return '<div class="timeline-legend"><span><i style="background:#167c82"></i>Khám bệnh</span><span><i style="background:#7361b5"></i>Thủ thuật</span><span><i style="background:#c88a26"></i>Đọc CLS</span></div><p class="meta">Kéo ngang để xem trục giờ trên điện thoại. Thanh thời gian là lịch dự kiến.</p><div class="timeline-wrap"><div class="timeline-body"><div class="timeline-axis"><strong>Ca / hoạt động</strong><div class="timeline-ruler">'+ticks.join('')+nowLine+'</div></div>'+
+ rows.map(r=>{const start=pos(mins(r.start)),end=pos(mins(r.end)),tech=technicians.find(t=>t.id===r.technicianId)?.name||'';
+ return '<div class="timeline-entry"><div class="timeline-info"><strong>'+esc(r.patient)+'</strong><div>'+fmtTime(r.start)+'–'+fmtTime(r.end)+'</div><div class="meta">'+esc(kind(r))+(tech?' · '+esc(tech):'')+'</div><div class="timeline-buttons"><button type="button" data-edit="'+esc(r.id)+'">Sửa</button><button type="button" class="danger" data-delete="'+esc(r.id)+'">Xóa</button></div></div><div class="timeline-track"><span class="timeline-bar '+color(r)+'" style="left:'+start+'%;width:'+Math.max(0,end-start)+'%" title="'+esc(r.patient)+' · '+esc(kind(r))+' · '+fmtTime(r.start)+'–'+fmtTime(r.end)+'"></span>'+nowLine+'</div></div>'}).join('')+'</div></div>';
+}
+function render(){const day=el('date').value;const rows=records.filter(r=>fmtDate(r.start)===day).sort((a,b)=>a.start-b.start);el('count').textContent=rows.length;el('dateLabel').textContent=day?`Ngày ${day.split('-').reverse().join('/')}`:'';if(!rows.length){el('list').innerHTML='<div class="empty">Chưa có lịch trong ngày</div>';return}
+if(el('historyView').value==='grouped'){el('list').innerHTML=groupedHistory(rows);return}
+if(el('historyView').value==='timeline'){el('list').innerHTML=timelineHistory(rows,day);return}
+el('list').innerHTML=rows.map((r,i)=>`<div class="visit"><div class="row"><div><span class="pill">${i+1}</span> <strong>${esc(r.patient)}</strong><div class="meta">${r.kind==='CLS_READING'?'📄 Đọc kết quả CLS'+(r.technicianId?' · KTV: '+esc(technicians.find(t=>t.id===r.technicianId)?.name||'Không rõ'):''):r.kind==='PROCEDURE'?'🩺 '+esc(r.procedureName||'Thủ thuật')+(r.technicianId?' · KTV: '+esc(technicians.find(t=>t.id===r.technicianId)?.name||'Không còn trong danh mục'):''):'Khám bệnh'}</div></div><div class="times">${fmtTime(r.start)} – ${fmtTime(r.end)}</div></div><div class="detail"><span class="meta">${Math.round((r.end-r.start)/6000)/10} phút · Dự kiến</span><div class="actions"><button class="smallbtn" data-edit="${esc(r.id)}">Sửa</button><button class="smallbtn danger" data-delete="${esc(r.id)}">Xóa</button></div></div></div>`).join('')}
+
+// Android native speech-to-text: opens the system recognizer, not keyboard dictation.
+(function initPatientVoice(){
+ const button=el('voicePatient'), status=el('voicePatientStatus');
+ if(!button||!status)return;
+ window.mtgVoiceResult=function(words){
+   if(el('patient').readOnly){status.textContent='Trường này đang khóa.';return;}
+   const text=String(words||'').trim().slice(0,100);
+   if(text){el('patient').value=text;el('patient').dispatchEvent(new Event('input',{bubbles:true}));status.textContent='Đã nhận: '+text+'. Kiểm tra lại trước khi lưu.';}
+   button.disabled=false;
+ };
+ window.mtgVoiceError=function(message){status.textContent=String(message||'Không nhận diện được giọng nói.');button.disabled=false;};
+ button.addEventListener('click',()=>{
+   if(el('patient').readOnly){status.textContent='Tên bệnh nhân của ca liên kết không thể sửa.';return;}
+   if(!window.MTG||typeof MTG.startSpeechRecognition!=='function'){
+     status.textContent='Phiên bản Android chưa hỗ trợ nhận diện giọng nói trực tiếp.';return;
+   }
+   status.textContent='Đang mở nhận diện giọng nói tiếng Việt…';
+   button.disabled=true;
+   try{MTG.startSpeechRecognition();}catch(e){window.mtgVoiceError('Không thể mở nhận diện giọng nói.');}
+ });
+})();
+function resetForm(){editing=null;el('formTitle').textContent='+ Chọn giờ nhanh';el('kind').value='CONSULTATION';el('patient').readOnly=false;el('patient').value='';el('duration').value=settings.duration;el('save').textContent='Chọn giờ này & lưu';el('message').innerHTML='';updateKind(false)}
+function setDay(day){el('date').value=day;updateLinkedVisits();render();suggest()}
+function download(name,body,type){const r=String(MTG.saveFile(name,body,type));alert(r.startsWith('OK:')?'Đã lưu vào thư mục Tải xuống: '+name:'Không lưu được: '+r.replace(/^ERR:/,''))}
+function toCSV(){const rows=records.filter(r=>fmtDate(r.start)===el('date').value).sort((a,b)=>a.start-b.start);const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';const arr=[['STT','Bệnh nhân','Loại','Tên kỹ thuật','Kỹ thuật viên','Ngày','Bắt đầu','Kết thúc dự kiến','Thời lượng phút'],...rows.map((r,i)=>[i+1,r.patient,r.kind==='CLS_READING'?'Đọc kết quả CLS':r.kind==='PROCEDURE'?'Thủ thuật':'Khám',r.procedureName||'',technicians.find(t=>t.id===r.technicianId)?.name||'',fmtDate(r.start),fmtTime(r.start),fmtTime(r.end),(r.end-r.start)/60000])];download(`lich-kham-thu-thuat-${el('date').value}.csv`,'\ufeff'+arr.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+let clsEditing=null,clsValidated=null;
+function clsInvalidate(){clsValidated=null;el('clsSave').disabled=true;el('clsResult').innerHTML='';}
+function clsCheck(){try{const date=el('clsDate').value,time=el('clsTime').value;const minutes=Number(el('clsDuration').value);if(!Number.isInteger(minutes)||minutes<1||minutes>600)throw Error('Thời lượng CLS phải là số phút nguyên từ 1 đến 600');const begin=stamp(date,time),end=begin+minutes*60000;const tech=el('clsTechnician').value;const clashes=JSON.parse(MTG.clsClashes(String(begin),String(end),tech||'',clsEditing||'')).map(c=>`${c.detail}: ${c.patient} (${fmtTime(c.start)}–${fmtTime(c.end)})`);
+if(clashes.length){el('clsResult').innerHTML='<div class="error"><strong>Không phù hợp — giữ nguyên giờ CLS</strong><ul>'+clashes.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>';clsValidated=null;el('clsSave').disabled=true;return}
+clsValidated={start:begin,end,technicianId:tech,date,time,patient:el('clsPatient').value.trim()||'CLS',editing:clsEditing};el('clsResult').innerHTML='<div class="slot"><strong>Khung giờ phù hợp: '+esc(time)+'–'+fmtTime(end)+'</strong><div class="meta">Không trùng lịch bác sĩ/KTV đã lưu. Giờ cố định không bị chỉnh sửa.</div></div>';el('clsSave').disabled=false;
+}catch(e){clsValidated=null;el('clsSave').disabled=true;el('clsResult').innerHTML='<div class="error">'+esc(e.message)+'</div>'}}
+for(const id of ['clsDate','clsTime','clsDuration','clsTechnician','clsPatient'])el(id).addEventListener('input',clsInvalidate);
+el('clsCheck').addEventListener('click',clsCheck);
+el('clsSave').addEventListener('click',async()=>{if(savingRecords)return;try{if(!clsValidated)throw Error('Kiểm tra lại giờ trước khi lưu');const v=clsValidated;clsCheck();if(!clsValidated||clsValidated.start!==v.start||clsValidated.end!==v.end)throw Error('Lịch đã thay đổi. Hãy kiểm tra lại');const old=records.find(r=>r.id===v.editing);const now=new Date().toISOString();const item={id:v.editing||newId(),visitId:old?.visitId||newId(),kind:'CLS_READING',procedureName:'Đọc kết quả CLS',patient:v.patient,technicianId:v.technicianId,start:v.start,end:v.end,createdAt:old?.createdAt||now,updatedAt:now};const previous=records;records=v.editing?records.map(r=>r.id===v.editing?item:r):[...records,item];try{await save()}catch(e){records=previous;throw e}clsEditing=null;clsInvalidate();render();suggest();el('clsResult').innerHTML='<div class="slot"><strong>Đã bổ sung khung giờ đọc kết quả CLS.</strong></div>'; }catch(e){el('clsResult').innerHTML='<div class="error">'+esc(e.message)+'</div>'}});
+el('save').addEventListener('click',async()=>{if(savingRecords)return;try{suggest();if(!slot)throw Error('Chưa tìm được giờ hợp lệ');const patient=el('patient').value.trim();if(!patient)throw Error('Nhập mã hoặc tên bệnh nhân');const kind=el('kind').value;const now=new Date().toISOString(),id=editing||newId();const old=records.find(r=>r.id===id);if(kind==='PROCEDURE'&&!consultationFor(slot.visitId))throw Error('Chưa có ca khám tương ứng');const value={id,visitId:kind==='CONSULTATION'?(old?.visitId||id):slot.visitId,kind,procedureName:kind==='PROCEDURE'?el('procedureName').value.trim()||'Thủ thuật':'',patient,technicianId:kind==='PROCEDURE'?el('technician').value:'',start:slot.start,end:slot.end,createdAt:old?.createdAt||now,updatedAt:now,seq:old?.seq,source:old?.source};if(editing && kind==='CONSULTATION'){const linked=records.filter(r=>r.visitId===id&&r.id!==id);if(linked.some(r=>r.start<value.end+60000)){throw Error('Giờ khám mới phải kết thúc trước thủ thuật ít nhất 1 phút. Hãy sửa giờ thủ thuật trước.')}}if(editing)records=records.map(r=>r.id===id?value:r);else records.push(value);await save();render();resetForm();updateLinkedVisits();el('message').innerHTML='<div class="slot"><strong>Đã lưu giờ dự kiến.</strong></div>';el('patient').focus()}catch(e){el('message').innerHTML=`<div class="error">${esc(e.message)}</div>`}});
+el('setDeletePin').addEventListener('click',configureDeletePin);
+el('deleteDay').addEventListener('click',async()=>{if(savingRecords)return;const day=el('date').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){alert('Hãy chọn ngày cần xóa.');return}const rows=records.filter(r=>fmtDate(r.start)===day);if(!rows.length){alert('Ngày được chọn không có lịch để xóa.');return}const people=new Set(rows.map(r=>r.visitId||r.patient)).size;const desc='Ngày '+day.split('-').reverse().join('/')+' — '+rows.length+' hoạt động, khoảng '+people+' lượt bệnh nhân. Chỉ xóa lịch của ngày này.';if(!(await authorizeDeletion(desc)))return;const ids=new Set(rows.map(r=>r.id));records=records.filter(r=>!ids.has(r.id));if(editing&&ids.has(editing))resetForm();if(typeof clsEditing!=='undefined'&&clsEditing&&ids.has(clsEditing))clsEditing=null;await save();render();updateLinkedVisits();suggest();if(typeof clsCheck==='function')clsCheck();alert('Đã xóa '+rows.length+' hoạt động của ngày '+day.split('-').reverse().join('/')+'.')});
+updatePinStatus();
+el('historyView').value=load('mtg_history_view_v1','detail');el('historyView').addEventListener('change',()=>{store('mtg_history_view_v1',el('historyView').value);render()});
+el('list').addEventListener('click',async e=>{if(savingRecords)return;const b=e.target.closest('button');if(!b)return;const id=b.dataset.edit||b.dataset.delete,r=records.find(x=>x.id===id);if(!r)return;if(b.dataset.delete){const linked=records.filter(x=>x.visitId===r.id&&x.id!==r.id);if(linked.length){alert('Ca khám có kỹ thuật đi kèm. Hãy xóa các kỹ thuật trước.');return}if(await authorizeDeletion(`Xóa 1 hoạt động của ${r.patient}, ngày ${fmtDate(r.start)}, giờ ${fmtTime(r.start)}–${fmtTime(r.end)}.`)){records=records.filter(x=>x.id!==id);await save();render();updateLinkedVisits();suggest()}return}if(r.kind==='CLS_READING'){el('clsDate').value=fmtDate(r.start);el('clsTime').value=fmtTime(r.start);el('clsDuration').value=(r.end-r.start)/60000;el('clsTechnician').value=r.technicianId||'';el('clsPatient').value=r.patient==='CLS'? '':r.patient;clsEditing=id;clsCheck();document.getElementById('clsChecker').scrollIntoView({behavior:'smooth'});return}editing=id;el('formTitle').textContent='Chỉnh sửa lịch';el('kind').value=r.kind;el('date').value=fmtDate(r.start);el('reference').value=fmtTime(r.start);el('duration').value=(r.end-r.start)/60000;el('useNow').checked=false;el('procedureName').value=r.procedureName||'';updateKind(false);el('technician').value=r.technicianId||'';const cat=catalog.find(c=>c.name===r.procedureName);el('procedureSelect').value=cat?.id||'';if(r.kind==='PROCEDURE'){el('linkedVisit').value=r.visitId;syncPatientFromVisit()}else el('patient').value=(r.patient==='Chưa có tên'?'':r.patient);el('save').textContent='Lưu thay đổi';render();suggest();window.scrollTo({top:0,behavior:'smooth'})});
+el('procedureSelect').addEventListener('change',e=>selectProcedure(e.target.value));el('favorites').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b)selectProcedure(b.dataset.fav)});
+el('addTechQuick').addEventListener('click',()=>{try{addTechnician(el('quickTechName').value);el('quickTechName').value=''}catch(e){alert(e.message)}});
+el('addTechnician').addEventListener('click',()=>{try{addTechnician(el('newTechnician').value);el('newTechnician').value=''}catch(e){alert(e.message)}});
+el('technicianManage').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;if(records.some(r=>r.technicianId===b.dataset.tdel)){alert('KTV đang có lịch được lưu, không thể xóa.');return}technicians=technicians.filter(t=>t.id!==b.dataset.tdel);persistTechnicians();renderTechnicians()});
+el('addProcedure').addEventListener('click',()=>{const name=el('newProcedure').value.trim(),duration=Number(el('newProcedureDuration').value);if(!name||!Number.isInteger(duration)||duration<1||duration>600){alert('Nhập tên và thời lượng nguyên phút (1–600).');return}if(catalog.some(c=>c.name.toLowerCase()===name.toLowerCase())){alert('Kỹ thuật đã tồn tại');return}const c={id:newId(),name,duration,favorite:false};catalog.push(c);persistCatalog();renderCatalog();selectProcedure(c.id);el('newProcedure').value=''});
+el('catalogManage').addEventListener('change',e=>{const row=e.target.closest('[data-catalog]');if(!row)return;const c=catalog.find(c=>c.id===row.dataset.catalog);if(!c)return;const name=row.querySelector('[data-cn]').value.trim(),duration=Number(row.querySelector('[data-cd]').value);if(!name||!Number.isInteger(duration)||duration<1||duration>600){alert('Tên hoặc thời lượng kỹ thuật không hợp lệ');renderCatalog();return}c.name=name;c.duration=duration;c.favorite=row.querySelector('[data-cf]').checked;persistCatalog();renderCatalog()});
+el('catalogManage').addEventListener('click',e=>{const b=e.target.closest('[data-cdel]');if(!b)return;const c=catalog.find(x=>x.id===b.dataset.cdel);if(!c)return;if(records.some(r=>r.procedureName===c.name)){alert('Kỹ thuật đã có lịch, không thể xóa khỏi danh mục.');return}catalog=catalog.filter(x=>x.id!==c.id);persistCatalog();renderCatalog()});
+el('reset').addEventListener('click',resetForm);el('kind').addEventListener('change',()=>updateKind());el('linkedVisit').addEventListener('change',()=>{syncPatientFromVisit();suggest()});for(const id of ['date','reference','duration','useNow'])el(id).addEventListener('change',()=>{if(id==='date')updateLinkedVisits();render();suggest()});el('patient').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el('save').click()}});
+el('saveSettings').addEventListener('click',()=>{const gap=Number(el('gap').value),duration=Number(el('defaultDuration').value),procedureDuration=Number(el('procedureDuration').value);if(!Number.isInteger(gap)||gap<0||gap>3600||![duration,procedureDuration].every(x=>Number.isFinite(x)&&x>=1&&x<=600)){alert('Cài đặt không hợp lệ');return}settings={gap,duration,procedureDuration};persistSettings();if(!editing)el('duration').value=el('kind').value==='PROCEDURE'?procedureDuration:duration;suggest();alert('Đã lưu cài đặt')});
+el('goToday').addEventListener('click',()=>{const now=new Date();el('reference').value=localTime(now).slice(0,5);el('clsDate').value=localDate(now);el('clsTime').value=localTime(now).slice(0,5);el('useNow').checked=true;setDay(localDate(now))});el('exportCSV').addEventListener('click',toCSV);el('backup').addEventListener('click',()=>download(`medical-time-guard-backup-${localDate(new Date())}.json`,JSON.stringify({schemaVersion:2,exportedAt:new Date().toISOString(),settings,catalog,technicians,records,log:load('mtg_log_v1',[])},null,2),'application/json'));
+el('importBtn').addEventListener('click',()=>el('importFile').click());el('importFile').addEventListener('change',async e=>{if(savingRecords)return;const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(![1,2].includes(data.schemaVersion)||!Array.isArray(data.records))throw Error('File không đúng định dạng');const rows=data.records.map(r=>({...r,kind:r.kind||'CONSULTATION',visitId:r.visitId||r.id,procedureName:r.procedureName||''}));if(rows.some(r=>typeof r.id!=='string'||typeof r.patient!=='string'||!r.patient.trim()||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.end<=r.start||!['CONSULTATION','PROCEDURE','CLS_READING'].includes(r.kind)))throw Error('Dữ liệu không hợp lệ');if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Có ID trùng lặp');if(rows.some(r=>r.kind==='PROCEDURE'&&!rows.some(c=>c.id===r.visitId&&c.kind==='CONSULTATION')))throw Error('Có thủ thuật chưa có ca khám tương ứng');if(!confirm(`Thay thế lịch hiện tại bằng ${rows.length} bản ghi?`))return;records=rows;if(Array.isArray(data.catalog)){catalog=data.catalog;persistCatalog()}if(Array.isArray(data.technicians)){technicians=data.technicians;persistTechnicians()}renderCatalog();renderTechnicians();await save();render();updateLinkedVisits();suggest();alert('Đã nhập dữ liệu')}catch(err){alert(err.message)}finally{e.target.value=''}});
+
+/* Quick Booking consultation-only, minimal mobile UI */
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+ body{background:#f3f6f8!important}
+ header{padding:13px 16px!important}header h1{font-size:18px!important}header small{display:none}
+ .app{max-width:560px!important;padding:10px!important}
+ .grid{display:block!important}.grid>section:not(.editor){display:none!important}
+ .editor{padding:15px!important;border-radius:18px!important}
+ #formTitle,#kind,#procedureFields,#suggestion,#save,#reset,#clsChecker,
+ .editor>.sep,.editor>details,.editor .actions:not(#qbActions),#qbHiddenLabel{display:none!important}
+ .editor>.field:first-of-type{display:none!important}
+ #qbSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+ #qbSlots button{background:#e8f7f0;color:#07583f;border:1px solid #a6d5c3;border-radius:12px;min-height:65px;font-size:19px;font-weight:750}
+ #qbSlots button:disabled{opacity:.45}
+ #qbInfo{font-size:12px;color:#647582;line-height:1.5}
+ #qbTop{font-weight:750;font-size:20px;margin:0 0 14px;color:#173e4a}
+ #qbNotice{font-size:12px;color:#886319;margin-top:9px}
+ #qbPending{margin-top:14px;padding-top:12px;border-top:1px solid #e1e8ec}
+ .qbpend{display:flex;gap:6px;align-items:center;margin-top:7px}.qbpend input{flex:1;min-width:0;min-height:38px;padding:7px}.qbpend button{min-height:38px;padding:4px 10px}
+ .editor .field{margin-bottom:12px!important}
+ .editor label{font-size:14px!important}
+ `;document.head.appendChild(style);
+ const fullCss=document.createElement('style');fullCss.textContent=`
+ body.qb-full .app{max-width:1200px!important}
+ body.qb-full .grid{display:grid!important}
+ body.qb-full .grid>section:not(.editor){display:block!important}
+ body.qb-full #formTitle,body.qb-full #kind,body.qb-full #procedureFields,body.qb-full #suggestion,
+ body.qb-full #save,body.qb-full #reset,body.qb-full #clsChecker,body.qb-full .editor>.sep,
+ body.qb-full .editor>details,body.qb-full .editor .actions:not(#qbActions){display:revert!important}
+ body.qb-full .editor>.field:first-of-type{display:block!important}
+ body.qb-full #qbSlots,body.qb-full #qbInfo,body.qb-full #qbNotice,body.qb-full #qbPending{display:none!important}
+ #qbSwitch{display:block;width:100%;margin:0 0 14px;padding:11px;border-radius:12px;border:1px solid #9bbdc2;background:#eef8f8;color:#174955;font-weight:700}
+ `;document.head.appendChild(fullCss);
+ const conditionalCss=document.createElement('style');
+ conditionalCss.textContent=`
+ /* The HTML hidden attribute must win over generic full-mode display rules. */
+ body.qb-full #procedureFields[hidden],
+ body.qb-full [hidden]{display:none!important}
+ body.qb-full #procedureFields:not([hidden]){display:block!important}
+ body.qb-full .editor>.field:first-of-type{display:block!important}
+ `;
+ document.head.appendChild(conditionalCss);
+ const editor=document.querySelector('.editor');
+ const top=document.createElement('div');top.id='qbTop';top.textContent='Đặt lịch khám nhanh';editor.insertBefore(top,editor.firstChild);
+ const switcher=document.createElement('button');switcher.id='qbSwitch';switcher.type='button';switcher.textContent='Mở rộng · Xem lịch sử và quản lý lịch';
+ top.insertAdjacentElement('afterend',switcher);
+ switcher.addEventListener('click',()=>{
+  const full=document.body.classList.toggle('qb-full');
+  switcher.textContent=full?'Thu gọn · Đặt lịch khám nhanh':'Mở rộng · Xem lịch sử và quản lý lịch';
+  top.textContent=full?'Medical Time Guard · Lịch đầy đủ':'Đặt lịch khám nhanh';
+  if(full){render();suggest()}else{el('kind').value='CONSULTATION';updateKind(false);refresh()}
+ });
+ const slots=document.createElement('div');slots.id='qbSlots';
+ const info=document.createElement('div');info.id='qbInfo';
+ const note=document.createElement('div');note.id='qbNotice';note.textContent='Lịch lưu trong ứng dụng, chỉ trên điện thoại này.';
+ el('suggestion').insertAdjacentElement('afterend',slots);slots.insertAdjacentElement('afterend',info);info.insertAdjacentElement('afterend',note);
+ el('kind').value='CONSULTATION';
+ let busy=false;
+ const pend=document.createElement('div');pend.id='qbPending';note.insertAdjacentElement('afterend',pend);
+ function renderPending(){
+  const rows=records.filter(r=>r.kind==='CONSULTATION'&&r.patient==='Chưa có tên').sort((a,b)=>a.start-b.start);
+  if(!rows.length){pend.replaceChildren();return}
+  const box=document.createElement('div');
+  const h=document.createElement('div');h.className='meta';h.style.fontWeight='700';h.textContent='Chưa có tên ('+rows.length+')';box.appendChild(h);
+  for(const r of rows){
+   const row=document.createElement('div');row.className='qbpend';
+   const t=document.createElement('b');t.textContent=fmtDate(r.start).slice(5).split('-').reverse().join('/')+' '+fmtTime(r.start);
+   const inp=document.createElement('input');inp.placeholder='Tên / mã bệnh nhân';inp.maxLength=100;inp.autocomplete='off';
+   const ok=document.createElement('button');ok.type='button';ok.textContent='Lưu';
+   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Hủy';
+   ok.addEventListener('click',async()=>{if(savingRecords)return;const name=inp.value.trim();if(!name){inp.focus();return}const rec=records.find(x=>x.id===r.id);if(!rec)return;const prev=rec.patient,prevAt=rec.updatedAt;rec.patient=name;rec.updatedAt=new Date().toISOString();try{await save()}catch(e){rec.patient=prev;rec.updatedAt=prevAt;alert(e.message);return}render();updateLinkedVisits();refresh()});
+   del.addEventListener('click',async()=>{if(savingRecords)return;if(!confirm('Hủy giữ chỗ '+fmtTime(r.start)+'? Giờ này sẽ trống trở lại.'))return;const prev=records;records=records.filter(x=>x.id!==r.id);try{await save()}catch(e){records=prev;alert(e.message);return}render();updateLinkedVisits();refresh()});
+   row.append(t,inp,ok,del);box.appendChild(row)}
+  pend.replaceChildren(box)}
+ function refresh(){
+  slots.replaceChildren();renderPending();
+  try{
+   const duration=validDuration();
+   const ref=stamp(el('date').value,el('reference').value);
+   const r=String(MTG.quickSlots(String(ref),String(duration),'6',el('useNow').checked?'1':'0'));
+   if(r.startsWith('ERR:'))throw Error(r.slice(4));
+   for(const t of JSON.parse(r)){const button=document.createElement('button');button.type='button';button.textContent=fmtTime(t);button.addEventListener('click',()=>commit(t));slots.appendChild(button)}
+   info.textContent='Chạm giờ để giữ chỗ · Tên bệnh nhân nhập sau được.';
+  }catch(e){info.textContent=e.message}
+ }
+ async function commit(time){
+  if(busy||savingRecords)return;
+  const patient=el('patient').value.trim()||'Chưa có tên';
+  busy=true;for(const button of slots.children)button.disabled=true;
+  try{
+   const duration=validDuration(),end=time+duration;
+   const collision=conflictOf(time,end,null,null,'CONSULTATION');
+   if(collision)throw Error('Xung đột với lịch '+fmtTime(collision.start)+'–'+fmtTime(collision.end)+'. Không lưu.');
+   const now=new Date().toISOString(),id=newId();
+   const value={id,visitId:id,kind:'CONSULTATION',procedureName:'',patient,technicianId:'',start:time,end,createdAt:now,updatedAt:now};
+   records.push(value);
+   try{await save()}catch(e){records=records.filter(r=>r.id!==id);throw e}
+   const stored=load(KEY,[]).find(r=>r.id===id);
+   if(!stored||stored.start!==time||stored.end!==end)throw Error('Không xác nhận được giờ lưu. Hãy kiểm tra lịch sử.');
+   render();
+   updateLinkedVisits();
+   el('patient').value='';
+   const ok=document.createElement('div');ok.className='slot';ok.textContent='Đã lưu '+patient+' · '+fmtTime(time)+'–'+fmtTime(end);
+   el('message').replaceChildren(ok);
+   info.textContent='Đã lưu chính xác '+fmtTime(time)+'–'+fmtTime(end);
+  }catch(e){const error=document.createElement('div');error.className='error';error.textContent=e.message;el('message').replaceChildren(error);info.textContent=e.message}
+  finally{busy=false;refresh()}
+ }
+ for(const id of ['date','reference','duration','useNow'])el(id).addEventListener('change',()=>setTimeout(refresh,0));
+ // Update the six suggestions when returning from the full history view.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!savingRecords){records=load(KEY,[]);render();refresh()}});
+ 
+ window.mtgReload=function(){if(savingRecords)return;try{records=load(KEY,[]).filter(r=>r&&typeof r.id==='string'&&Number.isFinite(r.start)&&Number.isFinite(r.end)&&r.end>r.start).map(r=>({...r,kind:r.kind||'CONSULTATION',visitId:r.visitId||r.id,procedureName:r.procedureName||''}));render();updateLinkedVisits();suggest();refresh()}catch(e){}};
+ window.mtgOpenProcedure=function(){try{if(!document.body.classList.contains('qb-full'))switcher.click();el('kind').value='PROCEDURE';updateKind();window.scrollTo({top:0})}catch(e){}};
+ setTimeout(refresh,0);
+})();
+
+renderCatalog();renderTechnicians();const now=new Date();el('date').value=localDate(now);el('reference').value=localTime(now).slice(0,5);el('clsDate').value=localDate(now);el('clsTime').value=localTime(now).slice(0,5);el('gap').value=settings.gap;el('defaultDuration').value=settings.duration;el('procedureDuration').value=settings.procedureDuration;el('duration').value=settings.duration;updateKind(false);render();suggest();el('clsDate').value=el('date').value;el('clsTime').value=el('reference').value;
+})();
+
+</script>
+<script>
+/* MTG six-digit activation, independent of legacy setup handlers. */
+(function(){
+  function showActivation(){
+    let overlay=document.getElementById('mtgActivationOverlay');
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='mtgActivationOverlay';
+      overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px';
+      overlay.innerHTML='<div style="background:#fff;border-radius:14px;padding:20px;max-width:390px;width:100%;color:#222">'+
+      '<h3>Kích hoạt thiết bị — mã 6 số</h3><p>Quản trị viên cấp mã dùng một lần, hiệu lực 5 phút.</p>'+
+      '<label>Mã bác sĩ</label><select id="mtgActUser" style="width:100%;padding:12px;margin:8px 0">'+
+      ['BS001','BS002','BS003','BS004','BS005','BS006'].map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+      '<label>Mã kích hoạt</label><input id="mtgActCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 chữ số" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0"/>'+
+      '<div style="display:flex;gap:8px"><button type="button" id="mtgActSubmit">Kích hoạt</button><button type="button" id="mtgActClose">Đóng</button></div>'+
+      '<p id="mtgActMsg" role="status"></p></div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector('#mtgActClose').onclick=()=>overlay.remove();
+      overlay.querySelector('#mtgActSubmit').onclick=()=>{
+        const id=overlay.querySelector('#mtgActUser').value,code=overlay.querySelector('#mtgActCode').value.trim();
+        const msg=overlay.querySelector('#mtgActMsg');
+        if(!/^\d{6}$/.test(code)){msg.textContent='Nhập đúng 6 chữ số';return;}
+        if(!window.MTG||typeof window.MTG.activateSheetUser!=='function'){msg.textContent='APK chưa có chức năng kích hoạt; cập nhật Bridge.kt và SheetSync.kt';return;}
+        try {const accepted=window.MTG.activateSheetUser(id,code);
+          msg.textContent=accepted?'Đã gửi yêu cầu. Đợi vài giây rồi bấm Trạng thái để kiểm tra.':'Không thể gửi yêu cầu.';
+          overlay.querySelector('#mtgActCode').value='';
+        }catch(e){msg.textContent='Lỗi kích hoạt: '+e.message;}
+      };
+    }
+  }
+  document.addEventListener('click',function(ev){
+    const target=ev.target.closest('#mtgActivationButton');
+    if(target){ev.preventDefault();showActivation();}
+    if(ev.target.closest('#mtgReviewConfirm')){
+      if(!confirm('Bạn đã sao lưu tab Google Sheets và xác nhận lịch trên điện thoại là đầy đủ, mới nhất? Lần đồng bộ tiếp theo sẽ THAY THẾ lịch trên tab này.'))return;
+      const info=document.getElementById('sheetInfo');
+      const ok=window.MTG&&window.MTG.confirmSheetOverwrite&&window.MTG.confirmSheetOverwrite();
+      if(info)info.textContent=ok?'Đã xác nhận. Có thể bấm Đồng bộ ngay.':'Không thể xác nhận: điện thoại chưa có lịch hoặc chưa kích hoạt.';
+    }
+  },true);
+  function addButtons(){
+    const btn=document.getElementById('sheetSetup');if(!btn||document.getElementById('mtgActivationButton'))return;
+    const a=document.createElement('button');a.id='mtgActivationButton';a.type='button';a.className='secondary';a.textContent='Kích hoạt bằng mã 6 số';btn.parentNode.insertBefore(a,btn);
+    const b=document.createElement('button');b.id='mtgReviewConfirm';b.type='button';b.className='secondary';b.textContent='Xác nhận ghi đè lịch (khi chuyển máy)';btn.parentNode.insertBefore(b,btn);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
+})();
+</script>
+<script>
+/* MTG v3 admin panel: BS001 only, server rechecks key and device binding. */
+(function(){
+ function status(){try{return JSON.parse(window.MTG.sheetSyncStatus())}catch(e){return {}}}
+ function openAdmin(){
+  if(status().userId!=='BS001'){alert('Chỉ BS001 đã kích hoạt mới có quyền quản trị');return;}
+  let box=document.getElementById('mtgV3Admin');if(box){box.remove();return;}
+  box=document.createElement('div');box.id='mtgV3Admin';
+  box.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px';
+  box.innerHTML='<section style="background:white;color:#222;padding:18px;border-radius:14px;width:min(410px,100%);box-sizing:border-box">'+
+   '<h3>BS001 · Quản trị thiết bị v3</h3><label>Chọn bác sĩ</label><select id="v3Target" style="width:100%;padding:12px;margin:8px 0">'+
+   ['BS002','BS003','BS004','BS005','BS006'].map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   '<label>Thao tác</label><select id="v3Op" style="width:100%;padding:12px;margin:8px 0">'+
+   '<option value="replace">Thu hồi + cấp mã mới</option><option value="issue">Chỉ cấp mã</option><option value="revoke">Chỉ thu hồi</option><option value="status">Xem trạng thái</option></select>'+
+   '<p style="font-size:12px">Thu hồi có hiệu lực ngay; mã mới hết hạn sau 5 phút. Không xóa dữ liệu lịch.</p>'+
+   '<button id="v3Do" type="button">Thực hiện</button> <button id="v3Read" type="button">Xem kết quả</button> <button id="v3Close" type="button">Đóng</button>'+
+   '<pre id="v3Msg" style="white-space:pre-wrap;word-break:break-word;font-size:13px"></pre></section>';
+  document.body.appendChild(box);
+  const $=id=>box.querySelector('#'+id),msg=$('v3Msg');
+  $('v3Close').onclick=()=>box.remove();
+  $('v3Do').onclick=()=>{
+    const target=$('v3Target').value,op=$('v3Op').value;
+    if(op!=='status'&&!confirm('Xác nhận '+op+' cho '+target+'? Thao tác có thể ngắt đồng bộ của thiết bị cũ.'))return;
+    try{const ok=window.MTG.adminDeviceV3(target,op);msg.textContent=ok?'Đang gửi yêu cầu. Nhấn Xem kết quả để nhận mã mới.':'Yêu cầu bị từ chối trên thiết bị.';}
+    catch(e){msg.textContent='Lỗi: '+e.message;}
+  };
+  $('v3Read').onclick=()=>{
+    try{const r=JSON.parse(window.MTG.adminDeviceStatusV3());if(r.pending){msg.textContent='Đang xử lý yêu cầu...';return;}if(r.error){msg.textContent='Lỗi: '+r.error;return;}
+     const x=r.result||{};msg.textContent=x.ok?('Tài khoản: '+x.target+'\nThao tác: '+(x.operation||'Trạng thái')+'\n'+
+      (x.code?'Mã kích hoạt: '+x.code+' (5 phút)':'')+(x.deviceBound===undefined?'':'Đã liên kết: '+x.deviceBound)):'Chưa có kết quả mới';}
+    catch(e){msg.textContent='Chưa có chức năng quản trị trong APK';}
+  };
+ }
+ function add(){if(document.getElementById('mtgV3Button'))return;const b=document.getElementById('sheetSetup');if(!b)return;
+  const a=document.createElement('button');a.type='button';a.id='mtgV3Button';a.className='secondary';a.textContent='Quản trị thiết bị v3 (BS001)';b.parentNode.insertBefore(a,b);}
+ document.addEventListener('click',e=>{if(e.target.closest('#mtgV3Button')){e.preventDefault();openAdmin();}},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+})();
+</script>
+
+<script>
+/* MTG v3.2 Quick Settings - GitHub direct patch */
+(function () {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  let adminTimer = null;
+
+  function bridge(name, ...args) {
+    if (!window.MTG || typeof window.MTG[name] !== "function") {
+      throw new Error("APK chưa hỗ trợ: " + name);
+    }
+    return window.MTG[name](...args);
+  }
+
+  function json(raw) {
+    if (typeof raw === "object" && raw !== null) return raw;
+    return JSON.parse(raw);
+  }
+
+  function message(text, error = false) {
+    const el = $("mtg32Message");
+    if (el) {
+      el.textContent = text;
+      el.style.color = error ? "#b42318" : "#344054";
+    }
+  }
+
+  function refresh() {
+    try {
+      const s = json(bridge("sheetSyncStatus"));
+
+      $("mtg32User").textContent = s.userId || "Chưa kích hoạt";
+      $("mtg32State").textContent =
+        s.configured ? "Đã cấu hình" : "Chưa kích hoạt";
+
+      $("mtg32Last").textContent =
+        s.lastSuccess
+          ? new Date(s.lastSuccess).toLocaleString("vi-VN")
+          : "Chưa đồng bộ thành công";
+
+      $("mtg32Error").textContent =
+        s.lastError || "Không có lỗi được ghi nhận";
+
+      $("mtg32Admin").hidden =
+        !(s.configured && s.userId === "BS001");
+
+      $("mtg32Review").hidden = !s.reviewRequired;
+
+      message(
+        s.reviewRequired
+          ? "Cần đối chiếu dữ liệu trước khi cho phép ghi đè."
+          : "Đã đọc trạng thái từ ứng dụng."
+      );
+    } catch (e) {
+      message("Không đọc được trạng thái: " + e.message, true);
+    }
+  }
+
+  function createPanel() {
+    if ($("mtg32Panel")) return;
+
+    const anchor = $("sheetSetup");
+    if (!anchor) return;
+
+    const details = anchor.closest("details");
+    if (!details) return;
+
+    const panel = document.createElement("section");
+    panel.id = "mtg32Panel";
+    panel.style.cssText = `
+      padding:16px;
+      margin:12px 0;
+      border:1px solid #f2c6da;
+      border-radius:16px;
+      background:#fff7fb;
+      color:#29313d;
+    `;
+
+    panel.innerHTML = `
+      <h3 style="margin:0 0 5px">Tài khoản & đồng bộ</h3>
+      <p style="font-size:13px">Medical Time Guard v3.2</p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <small>Tài khoản</small>
+          <div id="mtg32User"><b>—</b></div>
+        </div>
+        <div>
+          <small>Trạng thái</small>
+          <div id="mtg32State">—</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0">
+        <button type="button" id="mtg32Activate">Kích hoạt 6 số</button>
+        <button type="button" id="mtg32Refresh">Trạng thái</button>
+        <button type="button" id="mtg32Sync">Đồng bộ ngay</button>
+        <button type="button" id="mtg32Admin" hidden>Quản trị BS001</button>
+      </div>
+
+      <div style="font-size:13px;line-height:1.7">
+        <b>Đồng bộ gần nhất:</b>
+        <span id="mtg32Last">—</span><br>
+        <b>Lỗi gần nhất:</b>
+        <span id="mtg32Error">—</span>
+      </div>
+
+      <p id="mtg32Review" hidden style="color:#9a5600">
+        Cần đối chiếu dữ liệu lịch trước khi ghi đè Google Sheets.
+      </p>
+
+      <p id="mtg32Message" role="status"
+         style="white-space:pre-wrap;font-size:13px"></p>
+    `;
+
+    details.insertBefore(panel, details.firstChild);
+
+    ["sheetSetup", "sheetStatus", "sheetSync",
+     "mtgActivationButton", "mtgV3Button"].forEach(id => {
+      const el = $(id);
+      if (el) el.style.display = "none";
+    });
+
+    refresh();
+  }
+
+  function openAdmin() {
+    try {
+      const s = json(bridge("sheetSyncStatus"));
+      if (!s.configured || s.userId !== "BS001") {
+        throw new Error("Chỉ BS001 đã kích hoạt được quản trị.");
+      }
+    } catch (e) {
+      message(e.message, true);
+      return;
+    }
+
+    if ($("mtg32Modal")) $("mtg32Modal").remove();
+
+    const modal = document.createElement("div");
+    modal.id = "mtg32Modal";
+    modal.style.cssText = `
+      position:fixed;inset:0;z-index:2147483647;
+      background:#0009;display:flex;align-items:center;
+      justify-content:center;padding:14px;
+    `;
+
+    modal.innerHTML = `
+      <section style="background:white;color:#263343;
+        border-radius:16px;padding:18px;width:100%;
+        max-width:410px;max-height:90vh;overflow:auto;
+        box-sizing:border-box">
+
+        <h3>Quản trị thiết bị — BS001</h3>
+
+        <label>Chọn bác sĩ</label>
+        <select id="mtg32Target" style="width:100%;padding:10px;margin:8px 0">
+          <option>BS002</option><option>BS003</option>
+          <option>BS004</option><option>BS005</option>
+          <option>BS006</option>
+        </select>
+
+        <label>Thao tác</label>
+        <select id="mtg32Operation"
+          style="width:100%;padding:10px;margin:8px 0">
+          <option value="status">Kiểm tra trạng thái</option>
+          <option value="issue">Cấp mã kích hoạt mới</option>
+          <option value="replace">Thu hồi + cấp mã mới</option>
+          <option value="revoke">Chỉ thu hồi thiết bị</option>
+        </select>
+
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button id="mtg32Run" type="button">Thực hiện</button>
+          <button id="mtg32Close" type="button">Đóng</button>
+        </div>
+
+        <pre id="mtg32Output" role="status"
+          style="white-space:pre-wrap;overflow-wrap:anywhere;
+          font:13px system-ui"></pre>
+      </section>
+    `;
+
+    document.body.appendChild(modal);
+
+    $("mtg32Close").onclick = () => {
+      if (adminTimer) clearInterval(adminTimer);
+      adminTimer = null;
+      modal.remove();
+    };
+
+    $("mtg32Run").onclick = () => {
+      const target = $("mtg32Target").value;
+      const op = $("mtg32Operation").value;
+      const out = $("mtg32Output");
+
+      if (op !== "status" &&
+          !confirm("Xác nhận " + op + " cho " + target + "?")) {
+        return;
+      }
+
+      if (adminTimer) clearInterval(adminTimer);
+
+      try {
+        const ok = bridge("adminDeviceV3", target, op);
+        if (!ok) throw new Error("Thiết bị từ chối yêu cầu");
+
+        out.textContent = "Đang liên hệ máy chủ...";
+        let attempts = 0;
+
+        adminTimer = setInterval(() => {
+          attempts++;
+
+          try {
+            const r = json(bridge("adminDeviceStatusV3"));
+
+            if (r.pending) {
+              if (attempts < 30) return;
+              throw new Error("Quá thời gian chờ máy chủ");
+            }
+
+            clearInterval(adminTimer);
+            adminTimer = null;
+
+            if (r.error) throw new Error(r.error);
+
+            const x = r.result || {};
+            if (!x.ok) throw new Error("Máy chủ không xác nhận");
+
+            out.textContent =
+              "Tài khoản: " + (x.target || target) + "\n" +
+              (x.code ? "Mã kích hoạt: " + x.code +
+                "\nHiệu lực: 5 phút\n" : "") +
+              (x.deviceBound === undefined ? "" :
+                "Đã liên kết: " +
+                (x.deviceBound ? "Có" : "Không") + "\n") +
+              "Thao tác hoàn thành.";
+
+          } catch (e) {
+            clearInterval(adminTimer);
+            adminTimer = null;
+            out.textContent = "Lỗi: " + e.message;
+          }
+        }, 700);
+
+      } catch (e) {
+        out.textContent = "Lỗi: " + e.message;
+      }
+    };
+  }
+
+  document.addEventListener("click", function (event) {
+    const btn = event.target.closest(
+      "#mtg32Activate,#mtg32Refresh,#mtg32Sync,#mtg32Admin"
+    );
+    if (!btn) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (btn.id === "mtg32Refresh") {
+      refresh();
+    }
+
+    if (btn.id === "mtg32Activate") {
+      const oldButton = $("mtgActivationButton");
+      if (oldButton) oldButton.click();
+      else message("Không tìm thấy màn hình kích hoạt.", true);
+    }
+
+    if (btn.id === "mtg32Sync") {
+      try {
+        bridge("syncSheetNow");
+        message("Đã gửi yêu cầu đồng bộ. Kiểm tra trạng thái sau vài giây.");
+      } catch (e) {
+        message("Lỗi đồng bộ: " + e.message, true);
+      }
+    }
+
+    if (btn.id === "mtg32Admin") openAdmin();
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", createPanel);
+  } else {
+    createPanel();
+  }
+})();
+</script>
+
+<script>
+(function(){
+const panel=document.createElement('section');panel.style.cssText='margin:12px;padding:12px;border:1px solid #789;border-radius:12px';
+panel.innerHTML=`<details><summary><strong>AI Scribe SOAP — TEST</strong></summary><p>Chỉ dùng ca giả lập, không nhập dữ liệu bệnh nhân thật. Không đồng bộ bệnh án vào Sheet.</p><label>Endpoint Vercel<input id="soapUrl" placeholder="https://...vercel.app/api/soap"></label><label>Token thử nghiệm<input id="soapToken" type="password" autocomplete="off"></label><p><button id="soapVoice" type="button">Đọc bổ sung</button></p><textarea id="soapRaw" rows="6" maxlength="8000" placeholder="Lời đọc ca giả lập"></textarea><p><label><input id="soapConsent" type="checkbox"> Xác nhận chỉ là dữ liệu giả lập</label></p><button id="soapRun" type="button">Chuẩn hóa SOAP</button><p id="soapStatus" role="status"></p><div id="soapFields"></div><button id="soapApprove" type="button" disabled>Xác nhận bản nháp đã kiểm tra</button><button id="soapClear" type="button">Xóa bản nháp</button></details>`;
+document.body.prepend(panel);const q=id=>document.getElementById(id);const keys=['S','O','A','P','uncertainties'];let revision=0,busy=false;
+for(const k of keys){const label=document.createElement('label');label.textContent=k==='uncertainties'?'Điểm cần đối chiếu':k;const t=document.createElement('textarea');t.id='soap_'+k;t.rows=3;t.style.width='100%';label.append(t);q('soapFields').append(label);t.oninput=()=>{q('soapStatus').textContent='Bản nháp đã sửa, cần duyệt lại';};}
+function invalidate(){revision++;q('soapApprove').disabled=true;q('soapStatus').textContent='Lời đọc đã thay đổi; cần xử lý lại';}
+q('soapRaw').oninput=invalidate;window.mtgScribeVoice=text=>{q('soapRaw').value=(q('soapRaw').value+'\n'+text).trim().slice(0,8000);invalidate();};
+q('soapVoice').onclick=()=>{if(q('soapConsent').checked) MTG.startScribeSpeech();else q('soapStatus').textContent='Xác nhận dữ liệu giả lập trước';};
+q('soapRun').onclick=()=>{if(busy||!q('soapConsent').checked||!q('soapRaw').value.trim())return;busy=true;const rev=revision;q('soapRun').disabled=true;q('soapApprove').disabled=true;q('soapStatus').textContent='Đang xử lý…';if(!MTG.beginSoap(q('soapUrl').value.trim(),q('soapToken').value,q('soapRaw').value)){busy=false;q('soapRun').disabled=false;return;}const timer=setInterval(()=>{const response=MTG.pollSoap();if(!response)return;clearInterval(timer);try{const r=JSON.parse(response);if(rev!==revision)return;if(r.error)throw Error(r.error);for(const k of keys)q('soap_'+k).value=r[k]||'';q('soapApprove').disabled=false;q('soapStatus').textContent='Bản nháp AI — kiểm tra với lời đọc';}catch(e){q('soapStatus').textContent=e.message;}finally{busy=false;q('soapRun').disabled=false;}},250);};
+q('soapApprove').onclick=()=>{q('soapStatus').textContent='Đã duyệt bản nháp trong phiên này';};q('soapClear').onclick=()=>{q('soapRaw').value='';for(const k of keys)q('soap_'+k).value='';invalidate();};
+})();
+</script>
+</body></html>
