@@ -39,6 +39,26 @@ class Bridge(private val ctx: Context) {
     @JavascriptInterface
     fun sheetSyncStatus(): String = SheetSync.status(ctx)
 
+    private val writes = java.util.concurrent.Executors.newSingleThreadExecutor()
+    @Volatile private var writeResult = ""
+    private val writing = java.util.concurrent.atomic.AtomicBoolean(false)
+    @JavascriptInterface
+    fun beginRecordsWrite(json: String): Boolean {
+        if (!writing.compareAndSet(false, true)) return false
+        writeResult = ""
+        writes.execute {
+            try {
+                val ok = Store.writeRecords(ctx, json)
+                writeResult = if (ok) "OK" else "ERR:" + org.json.JSONObject(SheetSync.status(ctx)).optString("lastError", "Không lưu được")
+                if (ok) Notif.refresh(ctx)
+            } catch (e: Exception) { writeResult = "ERR:" + (e.message ?: "Không lưu được") }
+            finally { writing.set(false) }
+        }
+        return true
+    }
+    @JavascriptInterface
+    fun recordsWriteResult(): String = if (writing.get()) "" else writeResult
+
     @JavascriptInterface
     fun getItem(k: String): String? = Store.get(ctx, k)
 
