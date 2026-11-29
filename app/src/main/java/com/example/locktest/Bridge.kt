@@ -10,6 +10,43 @@ import android.webkit.JavascriptInterface
 /** Cầu nối giữa giao diện web và mã gốc. Chỉ có các hàm cần thiết. */
 class Bridge(private val ctx: Context) {
 
+    private val soapExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val soapBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var soapResult = ""
+    @JavascriptInterface
+    fun beginSoap(url: String, token: String, transcript: String): Boolean {
+        if (!soapBusy.compareAndSet(false, true)) return false
+        soapResult = ""
+        soapExecutor.execute { try { soapResult = requestSoap(url, token, transcript) } finally { soapBusy.set(false) } }
+        return true
+    }
+    @JavascriptInterface
+    fun pollSoap(): String = if (soapBusy.get()) "" else soapResult
+    private fun requestSoap(url: String, token: String, transcript: String): String {
+        return try {
+            val u = java.net.URL(url)
+            require(u.protocol == "https" && u.host.endsWith(".vercel.app") && u.path == "/api/soap" && u.userInfo == null && u.query == null && u.port == -1)
+            require(token.length in 32..256 && transcript.length in 1..8000)
+            val c = u.openConnection() as javax.net.ssl.HttpsURLConnection
+            try {
+                c.instanceFollowRedirects = false
+                c.connectTimeout = 10000
+                c.readTimeout = 35000
+                c.requestMethod = "POST"
+                c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json")
+                c.setRequestProperty("Authorization", "Bearer " + token)
+                val body = org.json.JSONObject().put("synthetic", true).put("transcript", transcript).toString()
+                c.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                if (c.responseCode != 200) org.json.JSONObject().put("error", "HTTP " + c.responseCode).toString()
+                else c.inputStream.bufferedReader().use { it.readText() }
+            } finally { c.disconnect() }
+        } catch (e: Exception) { org.json.JSONObject().put("error", "Không kết nối được trạm AI").toString() }
+    }
+
+    @JavascriptInterface
+    fun startScribeSpeech() { MainActivity.instance?.startNativeSpeech(true) }
+
     @JavascriptInterface
     fun startSpeechRecognition() {
         MainActivity.instance?.startNativeSpeech()
